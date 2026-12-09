@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연습문제지 — hkrs2_U8_4 (기본이해)</title>
+<style>
+html{overscroll-behavior-y:contain;}
+body{margin:0;background:#e9e9e9;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;overscroll-behavior-y:contain;}
+.toolbar{position:sticky;top:0;z-index:50;max-width:860px;margin:0 auto;padding:10px 14px;background:#fff;border-bottom:2px solid #3f8a83;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.toolbar button{font-family:inherit;font-size:13px;padding:7px 14px;cursor:pointer;border:1.5px solid #3f8a83;background:#fff;color:#2f6f69;border-radius:5px;font-weight:700;}
+.toolbar button.active{background:#3f8a83;color:#fff;}
+.toolbar button:disabled{cursor:not-allowed;opacity:.45;background:#eee;color:#888;border-color:#bbb;}
+
+.ws{--ink:#1a1a1a;--soft:#444;--line:#1a1a1a;max-width:800px;margin:16px auto;background:#fff;color:var(--ink);
+  padding:26px 30px 40px;border:1px solid #ccc;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;}
+.ws h1{font-size:21px;margin:0 0 6px;}
+.ws .meta{font-size:13.5px;color:var(--soft);margin-bottom:6px;}
+.ws .namebar{font-size:14px;margin:10px 0 18px;border:1px solid #999;border-radius:6px;padding:8px 12px;display:flex;gap:26px;}
+.ws .namebar span{display:inline-flex;align-items:center;gap:6px;}
+.ws .passage{border:1.5px solid var(--line);border-radius:8px;padding:18px 22px 8px;}
+.ws-seg{display:flex;align-items:stretch;gap:0;}
+.ws-seg + .ws-seg{border-top:1.5px dashed #999;}
+.ws-seg-text{flex:1;min-width:0;padding:4px 18px 6px 0;}
+.ws .stag{display:inline-block;min-width:20px;text-align:center;font-size:12px;color:#999;border:1px solid #ccc;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:middle;}
+.ws-sentence{font-size:16.5px;line-height:2.05;margin-bottom:4px;}
+.ws-tag{display:inline-block;font-size:12px;font-weight:800;border:1.5px solid var(--line);border-radius:4px;padding:1px 7px;margin-right:6px;vertical-align:middle;}
+.tag-svoc{background:#fff;}
+.interp-underline{border-bottom:2px dotted var(--ink);padding-bottom:1px;}
+.ws-blank{font-size:14px;color:#333;margin:2px 0 12px 26px;}
+.blank-fill{display:inline-block;border-bottom:1px dotted #666;min-width:220px;height:1px;vertical-align:middle;margin-left:2px;}
+.blank-fill.short{min-width:40px;}
+.blank-lines{display:block;margin-top:4px;}
+.blank-lines .ln{display:block;border-bottom:1px dotted #888;height:22px;}
+.para-box{width:190px;flex:0 0 190px;border-left:1.5px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:8px;background:#fbfbfb;}
+.para-range{font-size:13px;font-weight:700;color:#555;}
+.para-write .ln{display:block;border-bottom:1px dotted #888;height:24px;}
+.task-block{border-top:2px solid var(--line);margin-top:22px;padding-top:14px;}
+.task-title{font-size:15.5px;font-weight:800;margin-bottom:6px;}
+.task-instr{font-size:13.5px;color:var(--soft);margin-bottom:10px;line-height:1.6;}
+.kw-match{display:flex;gap:30px;margin-bottom:8px;}
+.kw-col{flex:1;display:flex;flex-direction:column;gap:14px;}
+.kw-chip{border:1.5px solid var(--line);border-radius:16px;padding:6px 14px;font-size:13.5px;}
+.kw-order-blank{font-size:12.5px;color:#555;margin-right:4px;}
+.kw-desc-block{background:#f6f6f6;border:1px dashed #999;border-radius:6px;padding:8px 12px;}
+.kw-desc-ans{font-size:13.5px;line-height:1.7;}
+.paraphrase-ko{font-size:14.5px;font-weight:700;background:#f6f6f6;border:1px dashed #999;border-radius:6px;padding:8px 12px;margin-bottom:8px;}
+.hint-box{font-size:13px;color:var(--soft);border:1px dashed #999;border-radius:6px;padding:6px 10px;margin-bottom:8px;}
+.gw-item{margin-bottom:16px;}
+.gw-hint{font-size:13.5px;margin-bottom:4px;color:var(--soft);}
+.gw-grammar-ans{font-size:13px;margin-bottom:4px;background:#f6f6f6;border:1px dashed #999;border-radius:6px;padding:4px 10px;display:inline-block;}
+.gw-ko{font-size:14.5px;font-weight:700;background:#f6f6f6;border:1px dashed #999;border-radius:6px;padding:6px 12px;margin-bottom:6px;}
+.ws .footnote{font-size:12.5px;color:#777;margin-top:18px;border-top:1px dashed #bbb;padding-top:8px;}
+.ws .ans{display:none;}
+.ws.answer-mode .ans{display:inline;color:#111;font-weight:700;white-space:pre-line;}
+.ws.answer-mode .kw-desc-block.ans{display:block;}
+.ws.answer-mode .interp-blank .blank-fill,
+.ws.answer-mode .ws-blank .blank-fill.short{display:none;}
+.ws.answer-mode .blank-lines{display:none;}
+.ws.answer-mode .svoc-answer{display:block;}
+.ws.answer-mode .para-write{display:none;}
+.ws.answer-mode .para-ans{display:block;}
+.svoc-answer{background:#f6f6f6;border:1px dashed #999;border-radius:6px;padding:6px 10px;margin-left:0;}
+
+/* --- 인터랙티브(화면 입력형) 요소 --- */
+.ws-input{font-family:inherit;font-size:14.5px;color:#111;border:none;border-bottom:1.5px solid #666;background:#fff;padding:3px 6px;min-width:240px;outline:none;}
+.ws-input:focus{border-bottom-color:#3f8a83;background:#f7fdfc;}
+.ws-input.wide{width:70%;min-width:260px;}
+/* 직독직해(끊어읽기) */
+.sight-item{margin:0 0 18px;padding:0 0 12px;border-bottom:1px dashed #ddd;}
+.sight-sentline{font-size:15.5px;line-height:1.9;color:#111;margin-bottom:8px;}
+.sight-chunk{display:inline;}
+.sight-cn{font-size:10px;color:#2f6f69;font-weight:700;margin-right:2px;}
+.sight-slash{color:#2f8a7f;font-weight:800;margin:0 7px;}
+.sight-inputs{display:flex;flex-direction:column;gap:7px;padding-left:4px;}
+.sight-qrow{margin:0;padding:0;}
+.sight-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sight-inno{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#2f7d6b;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.sight-en{font-size:14px;color:#1a3a36;font-weight:600;min-width:120px;}
+.sight-input{min-width:180px;flex:1;}
+.sight-qtag{margin-left:auto;}
+@media print{ .sight-item{page-break-inside:avoid;} }
+.qtag{display:inline-block;font-size:11px;font-weight:700;color:#2f6f69;background:#eef6f5;border:1px solid #bcdcd8;border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:middle;letter-spacing:.3px;}
+.pts{display:inline-block;font-size:11.5px;font-weight:700;color:#a15c00;background:#fff6e6;border:1px solid #f0d29a;border-radius:5px;padding:1px 6px;margin-left:4px;vertical-align:middle;}
+.q-row{margin:10px 0 16px;padding-left:2px;}
+.q-label{font-size:13.5px;color:#333;margin-bottom:5px;}
+.hint-btn{font-family:inherit;font-size:12px;font-weight:700;color:#2f6f69;border:1px solid #3f8a83;background:#fff;border-radius:5px;padding:2px 10px;cursor:pointer;margin-left:8px;vertical-align:middle;}
+.hint-btn:hover{background:#eef6f5;}
+.hint-ko{display:none;font-size:13.5px;color:#2f6f69;background:#eef6f5;border:1px dashed #7fc7bf;border-radius:6px;padding:5px 10px;margin-top:6px;}
+.hint-ko.show{display:block;}
+.arrange-tray{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1.5px dashed #999;border-radius:8px;background:#fafafa;min-height:46px;margin-top:2px;}
+.tile{font-family:inherit;font-size:15px;background:#fff;border:1.5px solid #333;border-radius:7px;padding:6px 13px 6px 8px;cursor:grab;user-select:none;box-shadow:0 1px 0 #ccc;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;touch-action:none;}
+.tile.dragging{opacity:.4;}
+.tile.dragging.tile-ghost{position:fixed;opacity:.97;box-shadow:0 8px 20px rgba(0,0,0,.35);transform:scale(1.04);z-index:9999;pointer-events:none;cursor:grabbing;}
+.arrange-caret{display:inline-block;width:4px;flex-shrink:0;align-self:center;background:#3f8a83;border-radius:2px;}
+.tile:active{cursor:grabbing;}
+.num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#3f8a83;color:#fff;font-size:12px;font-weight:800;pointer-events:none;}
+.arrange-answer{display:none;font-size:14.5px;font-weight:700;color:#111;background:#f6f6f6;border:1px dashed #999;border-radius:6px;padding:6px 10px;margin-top:8px;}
+.ws.answer-mode .arrange-answer{display:block;}
+.correct-tag{display:none;font-size:12.5px;}
+.ws.answer-mode .correct-tag{display:inline-block;color:#127a4f;font-weight:700;margin-left:8px;}
+.grade-box{margin-top:22px;border:2px solid #3f8a83;border-radius:8px;padding:14px 16px;background:#f4fbfa;display:none;}
+.grade-box.show{display:block;}
+.grade-box h3{margin:0 0 8px;font-size:15px;color:#2f6f69;}
+.grade-json{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#fff;border:1px solid #cde;border-radius:6px;padding:8px;max-height:260px;overflow:auto;}
+.mc-mark{font-weight:700;margin:0 3px 0 1px;}
+.mc-choices{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.mc-choices label{font-size:14px;cursor:pointer;display:flex;gap:7px;align-items:flex-start;}
+.ws-para{line-height:1.95;margin:8px 0;font-size:15px;}
+
+.score-banner{display:none;position:sticky;top:0;z-index:40;margin:0 0 18px;padding:12px 16px;border-radius:9px;border:2px solid #3f8a83;background:#f4fbfa;box-shadow:0 2px 6px rgba(0,0,0,.08);}
+.score-banner.show{display:block;}
+.score-banner.pass{border-color:#2f9e6b;background:#eafaf1;}
+.score-banner.fail{border-color:#d0555f;background:#fdeeef;}
+.score-banner .sb-main{font-size:16.5px;font-weight:800;color:#1c1c1c;}
+.score-banner .sb-sub{font-size:12.5px;color:#555;margin-top:3px;}
+.qgrade{display:none;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;white-space:nowrap;}
+.ws.answer-mode .qgrade.show{display:inline-block;}
+.qgrade.ok{background:#e3f7ee;color:#127a4f;border:1px solid #8fd9b6;}
+.qgrade.bad{background:#fdecee;color:#b23a48;border:1px solid #f3b7bd;}
+.qgrade.partial{background:#fff6e6;color:#a15c00;border:1px solid #f0d29a;}
+.qgrade.pending{background:#eef2f7;color:#555;border:1px solid #cfd8e3;}
+.gc-student-ans{display:block;width:70%;min-width:260px;margin-top:2px;padding:6px 9px;font-size:14.5px;color:#111;background:#f7fdfc;border:1px solid #666;border-radius:5px;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;line-height:1.55;}
+.gc-student-ans.empty{color:#999;font-style:italic;}
+.gc-partial-reason{margin-top:6px;font-size:12.5px;color:#a15c00;background:#fff6e6;border:1px dashed #f0d29a;border-radius:6px;padding:6px 10px;line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word;}
+
+/* ===== 재시험(오답만 다시 풀기) ===== */
+.retry-banner{display:none;margin:0 0 16px;padding:11px 15px;border:1.5px dashed #3f8a83;border-radius:8px;background:#eef6f5;font-size:13px;color:#2f6f69;line-height:1.6;}
+.ws.retry-mode .retry-banner{display:block;}
+[data-qid].q-locked{position:relative;opacity:.6;background:#f4f4f4;border-radius:6px;}
+[data-qid].q-locked input,[data-qid].q-locked select,[data-qid].q-locked textarea,[data-qid].q-locked .tile{pointer-events:none;}
+[data-qid].q-locked::after{content:attr(data-lock-label);position:absolute;top:-10px;right:8px;font-size:11px;font-weight:800;color:#2f6f69;background:#eafaf1;border:1px solid #8fd9b6;border-radius:999px;padding:2px 10px;white-space:nowrap;}
+[data-qid].q-retry-target{position:relative;box-shadow:0 0 0 2px #f0d29a inset;border-radius:6px;}
+[data-qid].q-retry-target::after{content:attr(data-retry-label);position:absolute;top:-10px;right:8px;font-size:11px;font-weight:800;color:#a15c00;background:#fff6e6;border:1px solid #f0d29a;border-radius:999px;padding:2px 10px;white-space:nowrap;}
+#bRetryWrong{display:none;}
+#bRetryWrong.show{display:inline-block;}
+
+@media print{
+  .retry-banner{display:none;}
+  .toolbar{display:none;}
+  body{background:#fff;}
+  .ws{border:none;margin:0;max-width:none;padding:14mm 14mm 10mm;}
+  .task-block{page-break-inside:avoid;}
+  .s-wrap{page-break-inside:avoid;}
+  .score-banner{position:static;box-shadow:none;}
+}
+</style>
+</head>
+<body>
+<div class="toolbar"><button id="bSubmit" onclick="submitTest()">✅ 테스트 제출</button><button id="bRetryWrong" onclick="startRetryMode()">🎯 오답만 재시험</button><button onclick="window.print()">🖨 인쇄 / PDF</button><button id="bRetry" class="active" style="margin-left:auto;" onclick="confirmFullReset()">🔁 전체 초기화</button></div>
+<div class="ws" id="wsRoot">
+<div class="retry-banner" id="retryBanner"></div>
+<div class="score-banner" id="scoreBanner"><div class="sb-main" id="sbMain"></div><div class="sb-sub" id="sbSub"></div></div>
+<h1>📝 연습문제지 — 기본이해</h1>
+<div class="meta">지문: <b>hkrs2_U8_4</b> · 대상 학년: <b>중1</b></div>
+<div class="namebar"><span>이름: <input type="text" class="ws-input" data-role="studentName" style="min-width:150px;" placeholder="이름을 입력"></span><span>학년: <select class="ws-select" data-role="grade"><option value="">선택</option><option>고3</option><option>고2</option><option>고1</option><option>중3</option><option>중2</option><option>중1</option></select></span></div>
+<div class="task-instr" style="margin-bottom:14px;">지문을 읽고 아래 각 문항의 지시에 따라 답을 입력하시오. 모두 입력한 뒤 상단 <b>테스트 제출</b> 버튼을 누르세요.</div>
+<div class="passage"><div class="ws-seg" style="display:block;"><div class="ws-seg-text" style="padding-right:0;"><div class="s-wrap" data-idx="1"><div class="ws-sentence" data-idx="1"><span class="stag">1</span>Some people are diligently brushing the ice with brooms.</div></div><div class="s-wrap" data-idx="2"><div class="ws-sentence" data-idx="2"><span class="stag">2</span>Are they janitors?</div></div><div class="s-wrap" data-idx="3"><div class="ws-sentence" data-idx="3"><span class="stag">3</span>No, they’re players on a curling team!</div></div></div></div><div class="ws-seg" style="display:block;"><div class="ws-seg-text" style="padding-right:0;"><div class="s-wrap" data-idx="4"><div class="ws-sentence" data-idx="4"><span class="stag">4</span>Every curling team has two players who are called sweepers.</div></div><div class="s-wrap" data-idx="5"><div class="ws-sentence" data-idx="5"><span class="stag">5</span>They sweep in front of the curling stone to heat up the ice and reduce friction.</div></div><div class="s-wrap" data-idx="6"><div class="ws-sentence" data-idx="6"><span class="stag">6</span>By doing so, they can control the direction and speed of the stone.</div></div><div class="s-wrap" data-idx="7"><div class="ws-sentence" data-idx="7"><span class="stag">7</span>If they sweep hard, the stone moves faster and straighter.</div></div><div class="s-wrap" data-idx="8"><div class="ws-sentence" data-idx="8"><span class="stag">8</span>On the other hand, if they sweep softly or don’t sweep at all, the stone will slow down and curve more.</div></div></div></div><div class="ws-seg" style="display:block;"><div class="ws-seg-text" style="padding-right:0;"><div class="s-wrap" data-idx="9"><div class="ws-sentence" data-idx="9"><span class="stag">9</span>The captain of the team guides the sweepers.</div></div><div class="s-wrap" data-idx="10"><div class="ws-sentence" data-idx="10"><span class="stag">10</span>If the ice needs more sweeping, the captain will yell “Hard!” If it needs less, the captain says “Whoa!” By following the captain’s directions, the team tries to place the stone as close to the target as possible and win the game.</div></div></div></div></div>
+<div class="task-block"><div class="task-title">① 문단 요점 완성</div><div class="task-instr">섞여 있는 단어 조각을 <b>손가락(터치) 또는 마우스로 끌어서</b> 순서대로 배치하시오. 막히면 <b>힌트</b>로 우리말 뜻을 확인할 수 있다. [각 3점]</div><div class="q-row" data-qid="B-PARA-01" data-qtype="arrange" data-points="3" data-answer="The people | with brooms | are | curling players"><div class="q-label"><span class="qtag">문제1</span>문단 1 소주제 완성<span class="pts">3점</span><button type="button" class="hint-btn" onclick="wsHint(this)">힌트</button><span class="hint-ko">빗자루를 든 사람들은 컬링 선수들이다</span></div><div class="arrange-tray" data-arrange="1"><span class="tile" data-tok="The people"><b class="num-badge">1</b>The people</span><span class="tile" data-tok="are"><b class="num-badge">2</b>are</span><span class="tile" data-tok="curling players"><b class="num-badge">3</b>curling players</span><span class="tile" data-tok="with brooms"><b class="num-badge">4</b>with brooms</span></div><div class="arrange-answer">정답 순서▸ The people with brooms are curling players</div></div><div class="q-row" data-qid="B-PARA-02" data-qtype="arrange" data-points="3" data-answer="Sweepers | control | the direction | and | speed | of the stone"><div class="q-label"><span class="qtag">문제2</span>문단 2 소주제 완성<span class="pts">3점</span><button type="button" class="hint-btn" onclick="wsHint(this)">힌트</button><span class="hint-ko">스위퍼들은 스톤의 방향과 속도를 조절한다</span></div><div class="arrange-tray" data-arrange="1"><span class="tile" data-tok="control"><b class="num-badge">1</b>control</span><span class="tile" data-tok="and"><b class="num-badge">2</b>and</span><span class="tile" data-tok="the direction"><b class="num-badge">3</b>the direction</span><span class="tile" data-tok="speed"><b class="num-badge">4</b>speed</span><span class="tile" data-tok="Sweepers"><b class="num-badge">5</b>Sweepers</span><span class="tile" data-tok="of the stone"><b class="num-badge">6</b>of the stone</span></div><div class="arrange-answer">정답 순서▸ Sweepers control the direction and speed of the stone</div></div><div class="q-row" data-qid="B-PARA-03" data-qtype="arrange" data-points="3" data-answer="The captain | guides | the sweepers | to place | the stone | close | to the target"><div class="q-label"><span class="qtag">문제3</span>문단 3 소주제 완성<span class="pts">3점</span><button type="button" class="hint-btn" onclick="wsHint(this)">힌트</button><span class="hint-ko">주장은 스톤을 목표에 가깝게 놓도록 스위퍼들을 이끈다</span></div><div class="arrange-tray" data-arrange="1"><span class="tile" data-tok="to place"><b class="num-badge">1</b>to place</span><span class="tile" data-tok="close"><b class="num-badge">2</b>close</span><span class="tile" data-tok="the sweepers"><b class="num-badge">3</b>the sweepers</span><span class="tile" data-tok="the stone"><b class="num-badge">4</b>the stone</span><span class="tile" data-tok="guides"><b class="num-badge">5</b>guides</span><span class="tile" data-tok="The captain"><b class="num-badge">6</b>The captain</span><span class="tile" data-tok="to the target"><b class="num-badge">7</b>to the target</span></div><div class="arrange-answer">정답 순서▸ The captain guides the sweepers to place the stone close to the target</div></div></div><div class="task-block"><div class="task-title">③ 본문 주제 파악</div><div class="q-row" data-qid="B-MAIN-01" data-qtype="choice" data-points="4" data-answer="5"><div class="q-label"><span class="qtag">문제4</span>다음 중 이 글의 주제를 가장 정확하게 나타낸 문장은?<span class="pts">4점</span></div><div class="mc-choices"><label><input type="radio" name="B-MAIN-01" data-role="choice" value="1"> 1. Cleaning the ice helps curling players control the speed and direction of the stone.</label><label><input type="radio" name="B-MAIN-01" data-role="choice" value="2"> 2. Sweeping the stone helps curling players control the speed and direction of the ice.</label><label><input type="radio" name="B-MAIN-01" data-role="choice" value="3"> 3. Sweeping the ice helps curling captains control the speed and direction of the stone.</label><label><input type="radio" name="B-MAIN-01" data-role="choice" value="4"> 4. Sweeping the ice helps curling players control the speed and weight of the stone.</label><label><input type="radio" name="B-MAIN-01" data-role="choice" value="5"> 5. Sweeping the ice helps curling players control the speed and direction of the stone.</label></div><div class="ans" style="margin-top:6px;">정답 ▸ 5번</div></div></div><div class="task-block"><div class="task-title">② 핵심 키워드 연결</div><div class="task-instr">왼쪽 각 용어에 해당하는 <b>영어 설명</b>을 오른쪽 5개 보기에서 찾아, 그 <b>설명 번호</b>를 드롭다운에서 고르시오. [각 3점]</div><div class="kw-match"><div class="kw-col"><div class="kw-chip" data-qid="B-KW-01" data-qtype="match" data-points="3" data-answer-match="1"><div style="margin-bottom:5px;"><span class="qtag">문제5</span><b>A. brooms</b><span class="pts">3점</span></div><div class="q-label">설명 번호 <select class="ws-select" data-role="match"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="correct-tag">정답: 1번</span></div></div><div class="kw-chip" data-qid="B-KW-02" data-qtype="match" data-points="3" data-answer-match="4"><div style="margin-bottom:5px;"><span class="qtag">문제6</span><b>B. sweepers</b><span class="pts">3점</span></div><div class="q-label">설명 번호 <select class="ws-select" data-role="match"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="correct-tag">정답: 4번</span></div></div><div class="kw-chip" data-qid="B-KW-03" data-qtype="match" data-points="3" data-answer-match="5"><div style="margin-bottom:5px;"><span class="qtag">문제7</span><b>C. sweep</b><span class="pts">3점</span></div><div class="q-label">설명 번호 <select class="ws-select" data-role="match"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="correct-tag">정답: 5번</span></div></div><div class="kw-chip" data-qid="B-KW-04" data-qtype="match" data-points="3" data-answer-match="3"><div style="margin-bottom:5px;"><span class="qtag">문제8</span><b>D. friction</b><span class="pts">3점</span></div><div class="q-label">설명 번호 <select class="ws-select" data-role="match"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="correct-tag">정답: 3번</span></div></div><div class="kw-chip" data-qid="B-KW-05" data-qtype="match" data-points="3" data-answer-match="2"><div style="margin-bottom:5px;"><span class="qtag">문제9</span><b>E. captain</b><span class="pts">3점</span></div><div class="q-label">설명 번호 <select class="ws-select" data-role="match"><option value=""></option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="correct-tag">정답: 2번</span></div></div></div><div class="kw-col"><div class="kw-chip">1. Tools with long handles and bristles that are used to brush a surface.</div><div class="kw-chip">2. The team leader who tells the sweepers how hard they should sweep.</div><div class="kw-chip">3. The force that slows something down when it rubs against a surface.</div><div class="kw-chip">4. Players on a curling team who brush the ice in front of the moving stone.</div><div class="kw-chip">5. To brush the ice quickly in order to change how the stone moves.</div></div></div></div><div class="task-block"><div class="task-title">⑤ 직독직해 (끊어읽기)</div><div class="task-instr">각 문장을 <b>슬래시(/)로 끊은 의미 단위</b>마다, 그 부분을 <b>영어 어순 그대로(직독)</b> 우리말로 해석해 쓰시오. 청크마다 따로 채점됩니다. [청크당 2점]</div><div class="sight-item"><div class="sight-sentline"><span class="stag">1</span><span class="sight-chunk"><sup class="sight-cn">1</sup>Some people are diligently brushing the ice</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>with brooms.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-01-1" data-qtype="interp" data-points="2" data-answer="몇몇 사람들이 얼음을 열심히 쓸고 있다"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">Some people are diligently brushing the ice</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-01-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 몇몇 사람들이 얼음을 열심히 쓸고 있다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-01-2" data-qtype="interp" data-points="2" data-answer="빗자루로"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">with brooms.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-01-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 빗자루로</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">2</span><span class="sight-chunk"><sup class="sight-cn">1</sup>Are they janitors?</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-02-1" data-qtype="interp" data-points="2" data-answer="그들은 청소부일까?"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">Are they janitors?</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-02-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그들은 청소부일까?</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">3</span><span class="sight-chunk"><sup class="sight-cn">1</sup>No, they’re players</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>on a curling team!</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-03-1" data-qtype="interp" data-points="2" data-answer="아니, 그들은 선수들이다"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">No, they’re players</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-03-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 아니, 그들은 선수들이다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-03-2" data-qtype="interp" data-points="2" data-answer="컬링 팀의!"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">on a curling team!</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-03-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 컬링 팀의!</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">4</span><span class="sight-chunk"><sup class="sight-cn">1</sup>Every curling team has two players</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>who are called sweepers.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-04-1" data-qtype="interp" data-points="2" data-answer="모든 컬링 팀에는 두 명의 선수가 있다"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">Every curling team has two players</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-04-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 모든 컬링 팀에는 두 명의 선수가 있다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-04-2" data-qtype="interp" data-points="2" data-answer="스위퍼라고 불리는"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">who are called sweepers.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-04-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 스위퍼라고 불리는</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">5</span><span class="sight-chunk"><sup class="sight-cn">1</sup>They sweep in front of the curling stone</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>to heat up the ice</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">3</sup>and reduce friction.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-05-1" data-qtype="interp" data-points="2" data-answer="그들은 컬링 스톤 앞쪽을 쓴다"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">They sweep in front of the curling stone</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-05-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그들은 컬링 스톤 앞쪽을 쓴다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-05-2" data-qtype="interp" data-points="2" data-answer="얼음을 데우기 위해"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">to heat up the ice</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-05-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 얼음을 데우기 위해</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-05-3" data-qtype="interp" data-points="2" data-answer="그리고 마찰을 줄이기 위해"><div class="sight-inline"><span class="sight-inno">3</span><span class="sight-en">and reduce friction.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-05-3</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그리고 마찰을 줄이기 위해</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">6</span><span class="sight-chunk"><sup class="sight-cn">1</sup>By doing so,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>they can control the direction and speed of the stone.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-06-1" data-qtype="interp" data-points="2" data-answer="그렇게 함으로써"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">By doing so,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-06-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그렇게 함으로써</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-06-2" data-qtype="interp" data-points="2" data-answer="그들은 스톤의 방향과 속도를 조절할 수 있다"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">they can control the direction and speed of the stone.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-06-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그들은 스톤의 방향과 속도를 조절할 수 있다</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">7</span><span class="sight-chunk"><sup class="sight-cn">1</sup>If they sweep hard,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>the stone moves faster and straighter.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-07-1" data-qtype="interp" data-points="2" data-answer="그들이 세게 쓸면"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">If they sweep hard,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-07-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그들이 세게 쓸면</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-07-2" data-qtype="interp" data-points="2" data-answer="스톤은 더 빠르고 더 똑바로 움직인다"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">the stone moves faster and straighter.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-07-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 스톤은 더 빠르고 더 똑바로 움직인다</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">8</span><span class="sight-chunk"><sup class="sight-cn">1</sup>On the other hand,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>if they sweep softly or don’t sweep at all,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">3</sup>the stone will slow down and curve more.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-08-1" data-qtype="interp" data-points="2" data-answer="반면에"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">On the other hand,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-08-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 반면에</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-08-2" data-qtype="interp" data-points="2" data-answer="그들이 부드럽게 쓸거나 아예 쓸지 않으면"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">if they sweep softly or don’t sweep at all,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-08-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그들이 부드럽게 쓸거나 아예 쓸지 않으면</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-08-3" data-qtype="interp" data-points="2" data-answer="스톤은 속도가 느려지고 더 많이 휠 것이다"><div class="sight-inline"><span class="sight-inno">3</span><span class="sight-en">the stone will slow down and curve more.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-08-3</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 스톤은 속도가 느려지고 더 많이 휠 것이다</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">9</span><span class="sight-chunk"><sup class="sight-cn">1</sup>The captain of the team</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>guides the sweepers.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-09-1" data-qtype="interp" data-points="2" data-answer="팀의 주장은"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">The captain of the team</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-09-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 팀의 주장은</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-09-2" data-qtype="interp" data-points="2" data-answer="스위퍼들을 이끈다"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">guides the sweepers.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-09-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 스위퍼들을 이끈다</div></div></div></div><div class="sight-item"><div class="sight-sentline"><span class="stag">10</span><span class="sight-chunk"><sup class="sight-cn">1</sup>If the ice needs more sweeping,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">2</sup>the captain will yell “Hard!”</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">3</sup>If it needs less,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">4</sup>the captain says “Whoa!”</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">5</sup>By following the captain’s directions,</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">6</sup>the team tries to place the stone as close to the target as possible</span><span class="sight-slash">/</span><span class="sight-chunk"><sup class="sight-cn">7</sup>and win the game.</span></div><div class="sight-inputs"><div class="q-row sight-qrow" data-qid="B-SIGHT-10-1" data-qtype="interp" data-points="2" data-answer="얼음을 더 쓸어야 하면"><div class="sight-inline"><span class="sight-inno">1</span><span class="sight-en">If the ice needs more sweeping,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-1</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 얼음을 더 쓸어야 하면</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-10-2" data-qtype="interp" data-points="2" data-answer="주장은 “세게!”라고 외친다"><div class="sight-inline"><span class="sight-inno">2</span><span class="sight-en">the captain will yell “Hard!”</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-2</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 주장은 “세게!”라고 외친다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-10-3" data-qtype="interp" data-points="2" data-answer="덜 쓸어야 하면"><div class="sight-inline"><span class="sight-inno">3</span><span class="sight-en">If it needs less,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-3</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 덜 쓸어야 하면</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-10-4" data-qtype="interp" data-points="2" data-answer="주장은 “워!”라고 말한다"><div class="sight-inline"><span class="sight-inno">4</span><span class="sight-en">the captain says “Whoa!”</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-4</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 주장은 “워!”라고 말한다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-10-5" data-qtype="interp" data-points="2" data-answer="주장의 지시를 따르며"><div class="sight-inline"><span class="sight-inno">5</span><span class="sight-en">By following the captain’s directions,</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-5</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 주장의 지시를 따르며</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-10-6" data-qtype="interp" data-points="2" data-answer="팀은 스톤을 가능한 한 목표에 가깝게 놓으려고 노력한다"><div class="sight-inline"><span class="sight-inno">6</span><span class="sight-en">the team tries to place the stone as close to the target as possible</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-6</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 팀은 스톤을 가능한 한 목표에 가깝게 놓으려고 노력한다</div></div><div class="q-row sight-qrow" data-qid="B-SIGHT-10-7" data-qtype="interp" data-points="2" data-answer="그리고 경기에서 이기려고"><div class="sight-inline"><span class="sight-inno">7</span><span class="sight-en">and win the game.</span><input type="text" class="ws-input sight-input" placeholder="직독 해석" data-role="answer"><span class="qtag sight-qtag">B-SIGHT-10-7</span></div><div class="ans" style="margin-top:2px;">정답 ▸ 그리고 경기에서 이기려고</div></div></div></div></div>
+<div class="grade-box" id="gradeBox"><h3>📊 채점 결과</h3><div id="gradeBody"></div></div>
+<div class="footnote">본 문제지는 passage-analysis-map 분석 결과(hkrs2_U8_4)를 바탕으로 자동 생성되었습니다.</div>
+</div>
+<script id="wsItemData" type="application/json">{"ws":{"meta":{"title":"hkrs2_U8_4","grade":"중1"},"rawSentences":["Some people are diligently brushing the ice with brooms.","Are they janitors?","No, they’re players on a curling team!","Every curling team has two players who are called sweepers.","They sweep in front of the curling stone to heat up the ice and reduce *friction.","By doing so, they can control the direction and speed of the stone.","If they sweep hard, the stone moves faster and straighter.","On the other hand, if they sweep softly or don’t sweep at all, the stone will slow down and curve more.","The captain of the team guides the sweepers.","If the ice needs more sweeping, the captain will yell “Hard!” If it needs less, the captain says “Whoa!” By following the captain’s directions, the team tries to place the stone as close to the target as possible and win the game."],"topicIdx":6,"topicReason":"By doing so가 앞 문장의 sweep 설명을 받아 스위핑의 핵심 기능(방향·속도 조절)을 요약함","threadTopic":"스위핑(sweep)이 컬링 스톤을 움직이는 핵심 활동이라는 흐름","exceptionsNote":"전치사구 후치수식은 표시하지 않았고, 10번은 번호가 매겨진 입력 그대로 한 항목으로 두었다. 병렬구조·역접 전환점이 없어 화살표와 pivot은 쓰지 않았다.","diagram":{"segments":[{"fromIdx":1,"toIdx":3,"topic":{"ko":"빗자루로 얼음을 쓰는 사람들은 컬링 선수들","en":"brushing the ice"}},{"fromIdx":4,"toIdx":8,"topic":{"ko":"스위퍼가 얼음을 쓸어 스톤의 방향과 속도를 조절함","en":"sweepers control the stone"}},{"fromIdx":9,"toIdx":10,"topic":{"ko":"주장이 지시를 내려 팀이 스톤을 목표에 가깝게 보냄","en":"the captain guides the sweepers"}}],"pivot":null},"sentences":[{"idx":1,"html":"Some people are <span class=\"idiom-underline\">diligently</span><span class=\"note-badge\">부지런히, 열심히</span> <span data-thread='[[\"c1\",1]]'>brushing</span> the ice with brooms<span class=\"note-badge\">빗자루</span>.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"몇몇 사람들이 빗자루로 얼음을 열심히 쓸고 있다.","grammarNote":"현재진행형 are brushing 사이에 부사 diligently가 들어간 구조."},{"idx":2,"html":"Are they janitors<span class=\"note-badge\">건물 관리인, 청소부</span>?","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"그들은 청소부일까?","grammarNote":"be동사 의문문: Are + 주어 + 보어."},{"idx":3,"html":"No, they’re players on a curling team!","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"아니, 그들은 컬링 팀의 선수들이다!","grammarNote":"they’re = they are; on a curling team은 players를 뒤에서 꾸미는 전치사구."},{"idx":4,"html":"Every curling team has two players <span class=\"rel-clause\">who are called <span data-thread='[[\"c1\",2]]'>sweepers</span></span>.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"모든 컬링 팀에는 스위퍼라고 불리는 두 명의 선수가 있다.","grammarNote":"주격 관계대명사 who가 two players를 수식하며, 수동태 are called가 쓰였다."},{"idx":5,"html":"They <span data-thread='[[\"c1\",3]]'>sweep</span> <span class=\"idiom-underline\">in front of</span><span class=\"note-badge\">~의 앞에</span> the curling stone to <span class=\"idiom-underline\">heat up</span><span class=\"note-badge\">데우다</span> the ice and reduce friction<span class=\"note-badge\">마찰</span>.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"그들은 얼음을 데우고 마찰을 줄이기 위해 컬링 스톤 앞쪽을 쓴다.","grammarNote":"to heat up ~ and (to) reduce ~: 목적을 나타내는 to부정사의 병렬."},{"idx":6,"html":"<span class=\"idiom-underline\">By doing so</span><span class=\"note-badge\">그렇게 함으로써</span>, they can control the direction and speed of the stone.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"그렇게 함으로써 그들은 스톤의 방향과 속도를 조절할 수 있다.","grammarNote":"By + 동명사(doing): ~함으로써. doing so는 앞 문장의 sweep 행동을 가리킨다."},{"idx":7,"html":"If they <span data-thread='[[\"c1\",4]]'>sweep</span> hard, the stone moves faster and straighter.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"그들이 세게 쓸면 스톤은 더 빠르고 더 똑바로 움직인다.","grammarNote":"If 조건절은 현재시제로 미래 의미를 나타내며, faster and straighter는 비교급의 병렬."},{"idx":8,"html":"<span class=\"idiom-underline\">On the other hand</span><span class=\"note-badge\">반면에</span>, if they <span data-thread='[[\"c1\",5]]'>sweep</span> softly or don’t <span data-thread='[[\"c1\",6]]'>sweep</span> at all, the stone will <span class=\"idiom-underline\">slow down</span><span class=\"note-badge\">속도가 느려지다</span> and <span class=\"idiom-underline\">curve</span><span class=\"note-badge\">휘다</span> more.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"반면에 부드럽게 쓸거나 아예 쓸지 않으면 스톤은 속도가 느려지고 더 많이 휠 것이다.","grammarNote":"if절 안의 sweep softly or don’t sweep at all은 or로 연결된 병렬이고, 주절에는 will slow down and curve가 온다."},{"idx":9,"html":"The captain of the team <span class=\"idiom-underline\">guides</span><span class=\"note-badge\">이끌다, 안내하다</span> the <span data-thread='[[\"c1\",7]]'>sweepers</span>.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"팀의 주장은 스위퍼들을 이끈다.","grammarNote":"주어 The captain of the team에서 of the team은 captain을 꾸미는 전치사구."},{"idx":10,"html":"If the ice needs more <span data-thread='[[\"c1\",8]]'>sweeping</span>, the captain will <span class=\"idiom-underline\">yell</span><span class=\"note-badge\">소리치다</span> “Hard!” If it needs less, the captain says “Whoa!” By following the captain’s directions<span class=\"note-badge\">지시</span>, the team tries to place the stone <span class=\"idiom-underline\">as close to the target as possible</span><span class=\"note-badge\">가능한 한 목표에 가깝게</span> and win the game.","dual":false,"needsArrowLayer":false,"wholeGroup":false,"wholeGroupLabel":"","translation":"얼음을 더 쓸어야 하면 주장은 “세게!”라고 외친다. 덜 쓸어야 하면 주장은 “워!”라고 말한다. 주장의 지시를 따르며 팀은 스톤을 가능한 한 목표에 가깝게 놓고 경기에서 이기려고 노력한다.","grammarNote":"번호가 매겨진 원문 항목 그대로 세 문장을 한 항목에 두었다. 마지막 문장은 to place ~ and (to) win ~(to부정사 병렬)이고 as ~ as possible는 원급 표현이다."}]},"advanced":false,"level":null,"wd":{"interp":{"1":{"phrase":"are diligently brushing the ice with brooms","ko":"빗자루로 얼음을 열심히 쓸고 있다"},"3":{"phrase":"players on a curling team","ko":"컬링 팀의 선수들이다"},"4":{"phrase":"two players who are called sweepers","ko":"스위퍼라고 불리는 두 명의 선수가"},"5":{"phrase":"to heat up the ice and reduce friction","ko":"얼음을 데우고 마찰을 줄이기 위해"},"6":{"phrase":"By doing so","ko":"그렇게 함으로써"},"7":{"phrase":"the stone moves faster and straighter","ko":"스톤은 더 빠르고 더 똑바로 움직인다"},"8":{"phrase":"if they sweep softly or don’t sweep at all","ko":"부드럽게 쓸거나 아예 쓸지 않으면"},"9":{"phrase":"The captain of the team","ko":"팀의 주장은"},"10":{"phrase":"to place the stone as close to the target as possible","ko":"스톤을 가능한 한 목표에 가깝게 놓으려고"}},"mainIdea":{"summary":"Sweeping the ice helps curling players control the speed and direction of the stone.","distractors":["Sweeping the ice helps curling players control the speed and weight of the stone.","Cleaning the ice helps curling players control the speed and direction of the stone.","Sweeping the ice helps curling captains control the speed and direction of the stone.","Sweeping the stone helps curling players control the speed and direction of the ice."]},"keywordTerms":[{"term":"brooms","ko":"빗자루","def":"Tools with long handles and bristles that are used to brush a surface."},{"term":"sweepers","ko":"스위퍼(쓰는 선수)","def":"Players on a curling team who brush the ice in front of the moving stone."},{"term":"sweep","ko":"쓸다","def":"To brush the ice quickly in order to change how the stone moves."},{"term":"friction","ko":"마찰","def":"The force that slows something down when it rubs against a surface."},{"term":"captain","ko":"주장","def":"The team leader who tells the sweepers how hard they should sweep."}],"paraPoints":[{"segIndex":1,"tokens":["The people","with brooms","are","curling players"],"ko":"빗자루를 든 사람들은 컬링 선수들이다"},{"segIndex":2,"tokens":["Sweepers","control","the direction","and","speed","of the stone"],"ko":"스위퍼들은 스톤의 방향과 속도를 조절한다"},{"segIndex":3,"tokens":["The captain","guides","the sweepers","to place","the stone","close","to the target"],"ko":"주장은 스톤을 목표에 가깝게 놓도록 스위퍼들을 이끈다"}],"distractorDefs":[],"topicAlt":null,"paraphrase":null,"grammarWriting":[],"sightOn":true,"sight":[{"idx":1,"chunks":[{"en":"Some people are diligently brushing the ice","ko":"몇몇 사람들이 얼음을 열심히 쓸고 있다"},{"en":"with brooms.","ko":"빗자루로"}]},{"idx":2,"chunks":[{"en":"Are they janitors?","ko":"그들은 청소부일까?"}]},{"idx":3,"chunks":[{"en":"No, they’re players","ko":"아니, 그들은 선수들이다"},{"en":"on a curling team!","ko":"컬링 팀의!"}]},{"idx":4,"chunks":[{"en":"Every curling team has two players","ko":"모든 컬링 팀에는 두 명의 선수가 있다"},{"en":"who are called sweepers.","ko":"스위퍼라고 불리는"}]},{"idx":5,"chunks":[{"en":"They sweep in front of the curling stone","ko":"그들은 컬링 스톤 앞쪽을 쓴다"},{"en":"to heat up the ice","ko":"얼음을 데우기 위해"},{"en":"and reduce friction.","ko":"그리고 마찰을 줄이기 위해"}]},{"idx":6,"chunks":[{"en":"By doing so,","ko":"그렇게 함으로써"},{"en":"they can control the direction and speed of the stone.","ko":"그들은 스톤의 방향과 속도를 조절할 수 있다"}]},{"idx":7,"chunks":[{"en":"If they sweep hard,","ko":"그들이 세게 쓸면"},{"en":"the stone moves faster and straighter.","ko":"스톤은 더 빠르고 더 똑바로 움직인다"}]},{"idx":8,"chunks":[{"en":"On the other hand,","ko":"반면에"},{"en":"if they sweep softly or don’t sweep at all,","ko":"그들이 부드럽게 쓸거나 아예 쓸지 않으면"},{"en":"the stone will slow down and curve more.","ko":"스톤은 속도가 느려지고 더 많이 휠 것이다"}]},{"idx":9,"chunks":[{"en":"The captain of the team","ko":"팀의 주장은"},{"en":"guides the sweepers.","ko":"스위퍼들을 이끈다"}]},{"idx":10,"chunks":[{"en":"If the ice needs more sweeping,","ko":"얼음을 더 쓸어야 하면"},{"en":"the captain will yell “Hard!”","ko":"주장은 “세게!”라고 외친다"},{"en":"If it needs less,","ko":"덜 쓸어야 하면"},{"en":"the captain says “Whoa!”","ko":"주장은 “워!”라고 말한다"},{"en":"By following the captain’s directions,","ko":"주장의 지시를 따르며"},{"en":"the team tries to place the stone as close to the target as possible","ko":"팀은 스톤을 가능한 한 목표에 가깝게 놓으려고 노력한다"},{"en":"and win the game.","ko":"그리고 경기에서 이기려고"}]}],"__ul":{"1":"B-UL-01","3":"B-UL-02","4":"B-UL-03","5":"B-UL-04","6":"B-UL-05","7":"B-UL-06","8":"B-UL-07","9":"B-UL-08","10":"B-UL-09"},"__para":["B-PARA-01","B-PARA-02","B-PARA-03"],"__kw":["B-KW-01","B-KW-02","B-KW-03","B-KW-04","B-KW-05"],"__miOrder":[2,4,3,1,0],"__kwOrder":[{"kind":"real","idx":0},{"kind":"real","idx":4},{"kind":"real","idx":3},{"kind":"real","idx":1},{"kind":"real","idx":2}]},"adv":null}</script>
+<script>window.WS_CONFIG={"testName":"hkrs2_U8_4_basic","level":"기본","threshold":80,"endpoint":"https://script.google.com/macros/s/AKfycbxHb25T0B2rBRvTMo4kF2hDHy0WlQSYOpLTDi2yUYoU7QPv3VotIjcKdGus6IDQckxs8w/exec"};</script>
+<script>
+(function(){
+window.__WS_START=new Date();
+window.__WS_LOCKED={};
+function refresh(){ if(typeof _wsRefreshRetryButton==='function') _wsRefreshRetryButton(); }
+var nm=document.querySelector('[data-role=studentName]');
+if(nm){ nm.addEventListener('input',refresh); nm.addEventListener('change',refresh); }
+refresh();
+/* 스크롤 중 모바일 브라우저의 "당겨서 새로고침" 등으로 페이지가 리로드돼도 직전까지
+   작성 중이던 답안이 사라지지 않도록, 입력할 때마다 이 브라우저에만 임시 저장해 둔다. */
+if(typeof _wsRestoreDraft==='function') _wsRestoreDraft();
+document.addEventListener('input', function(e){ if(e.target.closest('#wsRoot') && typeof _wsQueueSaveDraft==='function') _wsQueueSaveDraft(); });
+document.addEventListener('change', function(e){ if(e.target.closest('#wsRoot') && typeof _wsQueueSaveDraft==='function') _wsQueueSaveDraft(); });
+window.addEventListener('pagehide', function(){ if(typeof _wsSaveDraft==='function') _wsSaveDraft(); });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden' && typeof _wsSaveDraft==='function') _wsSaveDraft(); });
+})();
+function wsHint(btn){var k=btn.parentNode.querySelector('.hint-ko');if(k)k.classList.toggle('show');}
+function advSyncGFix(el){var row=el.closest('[data-qtype="interp"]');if(!row)return;var w=row.querySelector('[data-role=gfixWrong]');var c=row.querySelector('[data-role=gfixCorrect]');var hidden=row.querySelector('input[type=hidden][data-role=answer]');if(hidden)hidden.value=(w?w.value.trim():'')+' → '+(c?c.value.trim():'');}
+function _setReveal(on){var r=document.getElementById('wsRoot');r.classList.toggle('answer-mode',on);var s=document.getElementById('bSubmit'),t=document.getElementById('bRetry');if(s){s.classList.toggle('active',on);s.disabled=on;}if(t)t.classList.toggle('active',!on);}
+function _renumberTray(tray){[].slice.call(tray.querySelectorAll('.tile')).forEach(function(t,i){var b=t.querySelector('.num-badge');if(b)b.textContent=(i+1);});}
+(function(){
+var dragEl=null, tray=null, startX=0, startY=0, moved=false, pid=null;
+var ghostOffsetX=0, ghostOffsetY=0, ghostW=0, ghostH=0, caret=null, ghost=null;
+/* (업그레이드 2단계)
+   1단계 수정(2D 거리 비교)만으로는 부족했던 근본 원인: 드래그 중인 타일을 그 자리에 그대로
+   둔 채(투명도만 낮춰) flex 레이아웃 계산에 계속 참여시키고 있었다. 그래서 매 pointermove마다
+   "그 타일 자신의 너비"가 줄바꿈·이웃 타일 위치에 영향을 주고, 그 변화가 다시 다음 판정에
+   영향을 주는 피드백 루프가 생겨 — 폭이 넓은 타일일수록(예: "the analog hobby") 목표 지점
+   근처에서 튕기거나(자리를 못 잡음), 짧은 타일(예: "revival") 왼쪽으로 넣으려 해도 그 순간
+   줄바꿈이 다시 계산되며 제자리로 돌아가는 문제가 있었다.
+   해결: 드래그 시작 시 실제 타일을 트레이(flex 레이아웃)에서 완전히 분리해 document.body에
+   position:fixed 로 띄운 "고스트"로 만든다 — 남은 타일들은 그 순간 한 번만 재배치되고, 이후
+   드래그 내내 완전히 고정된다(더 이상 드래그 중인 타일의 폭이 판정에 영향을 주지 않음).
+   목표 위치는 남은(고정된) 타일만 보고 "줄(row) 우선"으로 계산한다: 손끝의 y좌표로 어느 줄인지
+   먼저 찾고, 그 줄 안에서 x좌표로 삽입 지점을 정한다 — 가는 삽입선(caret)으로 미리 보여준다.
+   드롭 시점에 그 위치로 실제 타일을 되돌려 넣는다. */
+function rowsOf(tr){
+  var els=[].slice.call(tr.querySelectorAll('.tile:not(.dragging)'));
+  var rows=[];
+  els.forEach(function(el){
+    var b=el.getBoundingClientRect();
+    var row=null;
+    for(var i=0;i<rows.length;i++){ if(Math.abs(rows[i].top-b.top)<4){row=rows[i];break;} }
+    if(!row){row={top:b.top,bottom:b.bottom,items:[]};rows.push(row);}
+    row.bottom=Math.max(row.bottom,b.bottom);
+    row.items.push({el:el,rect:b});
+  });
+  rows.forEach(function(r){r.items.sort(function(a,b){return a.rect.left-b.rect.left;});});
+  rows.sort(function(a,b){return a.top-b.top;});
+  return rows;
+}
+function insertionRef(tr,x,y){
+  var rows=rowsOf(tr);
+  if(!rows.length)return null; // 트레이가 비었으면 맨 끝(=시작)에 삽입
+  var row=rows[rows.length-1];
+  for(var i=0;i<rows.length;i++){ if(y<rows[i].bottom){row=rows[i];break;} }
+  var items=row.items;
+  for(var k=0;k<items.length;k++){
+    if(x < items[k].rect.left+items[k].rect.width/2) return items[k].el;
+  }
+  var last=items[items.length-1];
+  return last?last.el.nextElementSibling:null;
+}
+function _sweepCarets(tr){ if(!tr||!tr.querySelectorAll)return; [].slice.call(tr.querySelectorAll('.arrange-caret')).forEach(function(c){ if(c.parentNode)c.parentNode.removeChild(c); }); }
+function _removeGhost(){ if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost); ghost=null; }
+function _resetDrag(){ _removeGhost(); dragEl=null; tray=null; caret=null; moved=false; pid=null; }
+/* (핵심 설계) 포인터를 캡처한 '원본 타일'은 드래그 내내 트레이 DOM에 그대로 둔다 —
+   캡처한 요소를 document.body로 옮기면(reparent) 브라우저가 포인터 캡처를 유실·고착시켜
+   몇 번 반복 후 모든 드래그가 멈추는 문제가 있었다. 대신 원본은 레이아웃에서만 빼고(숨김),
+   커서를 따라다니는 건 '복제 고스트(clone)'로 처리한다. 남은 타일은 한 번만 재배치되고,
+   드롭 시 원본을 삽입선 위치로 되돌려 넣는다. */
+document.addEventListener('pointerdown',function(e){
+  var t=e.target.closest&&e.target.closest('.tile');
+  if(!t)return;
+  if(t.closest('.q-locked'))return; // 재시험 잠금 문항은 드래그 비활성
+  var tr=t.closest('.arrange-tray');
+  if(!tr)return;
+  if(dragEl)finishDrag();   // 이전 드래그가 비정상 종료돼 남아 있으면 먼저 복구·정리
+  _sweepCarets(tr);         // 이 트레이에 남아 있던 삽입선(줄무늬) 모두 제거
+  dragEl=t;tray=tr;moved=false;startX=e.clientX;startY=e.clientY;pid=e.pointerId;
+  try{t.setPointerCapture(e.pointerId);}catch(_){}
+});
+document.addEventListener('pointermove',function(e){
+  if(!dragEl||e.pointerId!==pid)return;
+  if(!moved&&(Math.abs(e.clientX-startX)>4||Math.abs(e.clientY-startY)>4)){
+    moved=true;
+    var r=dragEl.getBoundingClientRect();
+    ghostW=r.width;ghostH=r.height;
+    ghostOffsetX=startX-r.left;ghostOffsetY=startY-r.top;
+    dragEl.classList.add('dragging');               // rowsOf 제외 대상
+    ghost=dragEl.cloneNode(true);                   // 원본을 숨기기 전에 깨끗하게 복제
+    // 원본 타일: DOM(트레이)엔 그대로 두되 레이아웃에서 빼고 숨긴다(포인터 캡처 유지)
+    dragEl.style.position='absolute';dragEl.style.visibility='hidden';dragEl.style.pointerEvents='none';
+    // 복제 고스트: 커서를 따라다니는 화면상의 타일(body에 fixed)
+    ghost.classList.add('tile-ghost');
+    ghost.style.position='fixed';ghost.style.visibility='visible';ghost.style.pointerEvents='none';
+    ghost.style.margin='0';ghost.style.width=ghostW+'px';ghost.style.height=ghostH+'px';
+    ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';
+    document.body.appendChild(ghost);
+    _sweepCarets(tray);                             // 삽입선은 트레이당 항상 1개만
+    caret=document.createElement('span');
+    caret.className='arrange-caret';
+    caret.style.height=ghostH+'px';
+    tray.appendChild(caret);
+  }
+  if(!moved)return;
+  e.preventDefault();
+  if(ghost){ ghost.style.left=(e.clientX-ghostOffsetX)+'px'; ghost.style.top=(e.clientY-ghostOffsetY)+'px'; }
+  var ref=insertionRef(tray,e.clientX,e.clientY);
+  if(caret&&caret.nextSibling!==ref){ if(ref==null)tray.appendChild(caret);else tray.insertBefore(caret,ref); }
+},{passive:false});
+/* 드래그를 항상 안전하게 마무리한다 — 포인터ID가 어긋나거나(멀티터치) 캡처가 유실돼도
+   (1) 복제 고스트를 제거하고 (2) 원본 타일의 숨김/분리 스타일을 원복해 삽입선 위치로 되돌리고
+   (3) 삽입선을 전부 제거하고 (4) 캡처를 해제하고 상태를 초기화한다. */
+function finishDrag(){
+  var el=dragEl, tr=tray;
+  _removeGhost();
+  if(el){
+    el.classList.remove('dragging','tile-ghost');
+    el.style.position='';el.style.visibility='';el.style.pointerEvents='';
+    el.style.left='';el.style.top='';el.style.width='';el.style.height='';el.style.margin='';
+    if(moved){
+      if(caret&&caret.parentNode){ caret.parentNode.insertBefore(el,caret); }
+      else if(tr && el.parentNode!==tr){ tr.appendChild(el); } // 안전망
+      if(tr)_renumberTray(tr);
+      if(typeof _wsQueueSaveDraft==='function')_wsQueueSaveDraft();
+    }else if(tr && el.parentNode!==tr){
+      tr.appendChild(el);
+    }
+    try{ if(pid!=null)el.releasePointerCapture(pid); }catch(_){}
+  }
+  if(caret&&caret.parentNode)caret.parentNode.removeChild(caret);
+  _sweepCarets(tr);
+  _resetDrag();
+}
+function endDrag(){ if(dragEl)finishDrag(); }   // 포인터ID와 무관하게 활성 드래그가 있으면 마무리
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+window.addEventListener('blur',function(){ if(dragEl)finishDrag(); }); // 포커스 상실 시에도 안전 복구
+})();
+function _p2(n){return(n<10?'0':'')+n;}
+function _fmtRange(a,b){function dd(x){return x.getFullYear()+'-'+_p2(x.getMonth()+1)+'-'+_p2(x.getDate());}function tt(x){return _p2(x.getHours())+':'+_p2(x.getMinutes());}var ds=dd(a),de=dd(b);return ds===de?(ds+' '+tt(a)+'~'+tt(b)):(ds+' '+tt(a)+'~'+de+' '+tt(b));}
+function _collect(){var locked=window.__WS_LOCKED||{};var rows=[].slice.call(document.querySelectorAll('[data-qid]')).filter(function(r){return !locked[r.getAttribute('data-qid')];});var out=[];var objEarned=0,objMax=0,subjMax=0,subjCount=0;
+rows.forEach(function(r){var qid=r.getAttribute('data-qid');var type=r.getAttribute('data-qtype');var pts=+(r.getAttribute('data-points')||0);var rec={qid:qid,type:type,max:pts};
+if(type==='interp'){var i=r.querySelector('[data-role=answer]');rec.student=i?i.value.trim():'';rec.answer=r.getAttribute('data-answer')||'';rec.autoGraded=false;var hraw=r.getAttribute('data-hints');if(hraw){try{rec.hints=JSON.parse(hraw);}catch(_){rec.hints=hraw.split(',').map(function(x){return x.trim();}).filter(Boolean);}}subjMax+=pts;subjCount++;}
+else if(type==='arrange'){var toks=[].slice.call(r.querySelectorAll('.tile')).map(function(t){return t.getAttribute('data-tok');});rec.student=toks.join(' | ');rec.answer=r.getAttribute('data-answer')||'';rec.autoGraded=true;rec.correct=(rec.student===rec.answer);rec.awarded=rec.correct?pts:0;objEarned+=rec.awarded;objMax+=pts;}
+else if(type==='match'){var m=r.querySelector('[data-role=match]');rec.student=m?m.value:'';rec.answer=r.getAttribute('data-answer-match')||'';rec.autoGraded=true;rec.correct=(rec.student!==''&&rec.student===rec.answer);rec.awarded=rec.correct?pts:0;objEarned+=rec.awarded;objMax+=pts;}
+else if(type==='topic-num'){var s=r.querySelector('[data-role=answer]');rec.student=s?s.value:'';rec.answer=r.getAttribute('data-answer');rec.answerAlt=r.getAttribute('data-answer-alt')||null;rec.autoGraded=true;var ap=+(r.getAttribute('data-points-alt')||0);if(rec.student===rec.answer){rec.awarded=pts;rec.correct=true;}else if(rec.answerAlt&&rec.student===rec.answerAlt){rec.awarded=ap;rec.correct='alt';}else{rec.awarded=0;rec.correct=false;}objEarned+=rec.awarded;objMax+=pts;}
+else if(type==='choice'){var sc=r.querySelector('[data-role=choice]:checked');rec.student=sc?sc.value:'';rec.answer=r.getAttribute('data-answer')||'';rec.autoGraded=true;rec.correct=(rec.student!==''&&rec.student===rec.answer);rec.awarded=rec.correct?pts:0;objEarned+=rec.awarded;objMax+=pts;}
+else if(type==='multichoice'){var ck=[].slice.call(r.querySelectorAll('[data-role=mc]:checked')).map(function(x){return x.value;});rec.student=ck.slice().sort().join(',');rec.answer=(r.getAttribute('data-answer')||'').split(',').map(function(x){return x.trim();}).filter(Boolean).sort().join(',');rec.autoGraded=true;rec.correct=(rec.student!==''&&rec.student===rec.answer);rec.awarded=rec.correct?pts:0;objEarned+=rec.awarded;objMax+=pts;}
+else if(type==='contentmatch'){var isMatch=(r.getAttribute('data-match')==='true');var wAns=(r.getAttribute('data-word')||'').trim().toLowerCase().replace(/[^a-z']/g,'');var cAns=(r.getAttribute('data-correct')||'').trim().toLowerCase().replace(/[^a-z']/g,'');var ox=r.querySelector('[data-role=cmchoice]:checked');var oxVal=ox?ox.value:'';var wi=r.querySelector('[data-role=cmword]');var wVal=(wi?wi.value:'').trim().toLowerCase().replace(/[^a-z']/g,'');var ci=r.querySelector('[data-role=cmcorrect]');var cVal=(ci?ci.value:'').trim().toLowerCase().replace(/[^a-z']/g,'');rec.student=oxVal+((wVal||cVal)?(' / '+wVal+' → '+cVal):'');rec.answer=(isMatch?'O':'X')+(isMatch?'':(' / '+wAns+' → '+cAns));var half=Math.round(pts*0.5);var awarded=0;if(isMatch){awarded=(oxVal==='O')?pts:0;}else{var judgeOk=(oxVal==='X');if(judgeOk)awarded+=half;if(judgeOk&&wVal&&cVal&&wVal===wAns&&cVal===cAns)awarded+=(pts-half);}rec.autoGraded=true;rec.correct=(awarded===pts);rec.awarded=awarded;objEarned+=awarded;objMax+=pts;}
+out.push(rec);});
+return {answers:out,objEarned:objEarned,objMax:objMax,subjMax:subjMax,subjCount:subjCount};}
+function _payload(){var d=_collect();var cfg=window.WS_CONFIG||{};var nm=document.querySelector('[data-role=studentName]');var gr=document.querySelector('[data-role=grade]');var end=new Date();var start=window.__WS_START||end;
+return {testName:cfg.testName||document.title,level:cfg.level||'',student:nm?nm.value.trim():'',grade:gr?gr.value:'',threshold:(cfg.threshold!=null?cfg.threshold:80),startedAt:start.toISOString(),submittedAt:end.toISOString(),timeRange:_fmtRange(start,end),objectiveEarned:d.objEarned,objectiveMax:d.objMax,subjectiveMax:d.subjMax,questions:d.answers};}
+function _banner(html){var box=document.getElementById('gradeBox');var body=document.getElementById('gradeBody');if(body)body.innerHTML=html;if(box){box.classList.add('show');box.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+function _scoreBanner(mainHtml, subHtml, cls){var box=document.getElementById('scoreBanner');if(!box)return;var m=document.getElementById('sbMain'),s=document.getElementById('sbSub');if(m)m.innerHTML=mainHtml;if(s)s.innerHTML=subHtml||'';box.className='score-banner show'+(cls?(' '+cls):'');box.scrollIntoView({behavior:'smooth',block:'start'});}
+function _qHost(qid){return document.querySelector('[data-qid="'+String(qid).replace(/"/g,'')+'"]');}
+function _badgeCls(awarded,max){if(max<=0)return 'ok';if(awarded>=max)return 'ok';if(awarded<=0)return 'bad';return 'partial';}
+function _setBadge(qid,cls,text){var host=_qHost(qid);if(!host)return;var tag=host.querySelector('.qtag');if(!tag)return;var b=tag.parentNode.querySelector('.qgrade[data-for="'+String(qid).replace(/"/g,'')+'"]');if(!b){b=document.createElement('span');b.setAttribute('data-for',qid);tag.parentNode.insertBefore(b,tag.nextSibling);}b.className='qgrade show '+cls;b.textContent=text;}
+function _clearBadges(){[].slice.call(document.querySelectorAll('.qgrade')).forEach(function(b){b.parentNode.removeChild(b);});}
+function _markObjective(answers){answers.forEach(function(rec){if(rec.autoGraded===false)return;var cls=_badgeCls(rec.awarded,rec.max);var icon=cls==='ok'?' ✅':(cls==='bad'?' ❌':' ▲');_setBadge(rec.qid,cls,(rec.awarded||0)+'/'+rec.max+'점'+icon);});}
+function _markSubjectivePending(answers){answers.forEach(function(rec){if(rec.autoGraded!==false)return;if(!String(rec.student||'').trim()){_setBadge(rec.qid,'bad','0/'+rec.max+'점 ❌ (무응답)');}else{_setBadge(rec.qid,'pending','⏳ 채점중');}});}
+function _markSubjectiveResult(grades){(grades||[]).forEach(function(g){var max=Number(g.max)||0,awarded=Number(g.awarded)||0;if(g.note){_setBadge(g.qid,'bad','⚠ '+g.note);return;}var cls=_badgeCls(awarded,max);var icon=cls==='ok'?' ✅':(cls==='bad'?' ❌':' ▲');_setBadge(g.qid,cls,awarded+'/'+max+'점'+icon);});}
+/* ===== 재시험(오답·부분점수만 다시 풀기) =====
+   설계: 백엔드(Apps Script)는 수정하지 않는다 — 잠긴(만점) 문항은 _collect()가 애초에
+   payload(items)에서 제외하므로, 서버는 그때그때 "다시 푼 문항"만 받는 평소와 동일한 요청으로 본다.
+   전체 누적 결과(어떤 문항이 잠겼는지·이전 점수)는 이 브라우저의 localStorage에만 저장한다. */
+function _wsTotalMax(){var sum=0;[].slice.call(document.querySelectorAll('[data-qid]')).forEach(function(h){sum+=(+(h.getAttribute('data-points')||0));});return sum;}
+function _wsStoreKey(){var cfg=window.WS_CONFIG||{};var nm=document.querySelector('[data-role=studentName]');var name=(nm?nm.value.trim():'')||'(익명)';return 'wsRetry::'+(cfg.testName||document.title)+'::'+(cfg.level||'')+'::'+name;}
+function _wsLoadAttempt(){try{var raw=localStorage.getItem(_wsStoreKey());return raw?JSON.parse(raw):null;}catch(_){return null;}}
+function _wsSaveAttempt(rec){try{localStorage.setItem(_wsStoreKey(),JSON.stringify(rec));}catch(_){}}
+function _wsClearAttempt(){try{localStorage.removeItem(_wsStoreKey());}catch(_){}}
+/* ===== 답안 임시저장(자동저장) =====
+   위 wsRetry:: 는 "제출·채점 완료 기록"이고, 이건 "아직 제출 전, 풀고 있는 도중"의 답안이다.
+   이름 입력칸은 새로고침되면 같이 비어버리므로 이름이 아니라 testName+level로만 키를 잡는다
+   (한 기기·한 순간에는 보통 한 학생만 풀고 있다고 가정 — 임시저장이므로 이 정도로 충분하다). */
+function _wsDraftKey(){var cfg=window.WS_CONFIG||{};return 'wsDraft::'+(cfg.testName||document.title)+'::'+(cfg.level||'');}
+function _wsSaveDraft(){
+  try{
+    var wsRoot=document.getElementById('wsRoot');
+    if(wsRoot&&wsRoot.classList.contains('answer-mode'))return; // 이미 제출·정답공개된 화면은 저장하지 않음
+    var d=_collect();
+    var nm=document.querySelector('[data-role=studentName]');
+    var gr=document.querySelector('[data-role=grade]');
+    var rec={student:nm?nm.value:'',grade:gr?gr.value:'',
+      answers:d.answers.map(function(r){return {qid:r.qid,type:r.type,student:r.student};}),
+      updatedAt:new Date().toISOString()};
+    localStorage.setItem(_wsDraftKey(),JSON.stringify(rec));
+  }catch(_){}
+}
+var __wsDraftTimer=null;
+function _wsQueueSaveDraft(){ if(__wsDraftTimer)clearTimeout(__wsDraftTimer); __wsDraftTimer=setTimeout(_wsSaveDraft,400); }
+function _wsLoadDraft(){try{var raw=localStorage.getItem(_wsDraftKey());return raw?JSON.parse(raw):null;}catch(_){return null;}}
+function _wsClearDraft(){try{localStorage.removeItem(_wsDraftKey());}catch(_){}}
+function _wsRestoreDraft(){
+  var d=_wsLoadDraft();
+  if(!d||!d.answers||!d.answers.length)return;
+  var any=false;
+  d.answers.forEach(function(rec){ if(!rec.student)return; var host=_qHost(rec.qid); if(host){ _wsFillAnswer(host,rec.type,rec.student); any=true; } });
+  if(!any)return;
+  var nm=document.querySelector('[data-role=studentName]');if(nm&&d.student&&!nm.value)nm.value=d.student;
+  var gr=document.querySelector('[data-role=grade]');if(gr&&d.grade&&!gr.value)gr.value=d.grade;
+  _setRetryBanner('💾 스크롤 중 새로고침 등으로 페이지가 다시 열려, 직전까지 작성 중이던 답안을 복구했습니다. <a href="#" onclick="_setRetryBanner(\'\');return false;" style="color:#2f6f69;text-decoration:underline;">닫기</a>');
+}
+function _setRetryBanner(html){var b=document.getElementById('retryBanner');if(b)b.innerHTML=html||'';}
+// 이전 답안을 문항 타입에 맞게 화면에 다시 채워 넣는다 (재시험 대상 문항을 수정하기 쉽도록)
+function _wsFillAnswer(host,type,val){val=val||'';
+if(type==='interp'){var i=host.querySelector('[data-role=answer]');if(i)i.value=val;var gw=host.querySelector('[data-role=gfixWrong]'),gc=host.querySelector('[data-role=gfixCorrect]');if(gw||gc){var gp=val.split(' → ');if(gw)gw.value=(gp[0]||'').trim();if(gc)gc.value=(gp[1]||'').trim();}}
+else if(type==='arrange'){var tray=host.querySelector('.arrange-tray');if(!tray)return;var toks=val.split(' | ');var pool={};[].slice.call(tray.querySelectorAll('.tile')).forEach(function(t){var k=t.getAttribute('data-tok');(pool[k]=pool[k]||[]).push(t);});var ordered=[],ok=true;toks.forEach(function(k){var arr=pool[k];if(arr&&arr.length){ordered.push(arr.shift());}else{ok=false;}});if(ok&&ordered.length===tray.querySelectorAll('.tile').length){ordered.forEach(function(t){tray.appendChild(t);});_renumberTray(tray);}}
+else if(type==='match'){var m=host.querySelector('[data-role=match]');if(m)m.value=val;}
+else if(type==='topic-num'){var s=host.querySelector('[data-role=answer]');if(s)s.value=val;}
+else if(type==='choice'){[].slice.call(host.querySelectorAll('[data-role=choice]')).forEach(function(r){r.checked=(r.value===val);});}
+else if(type==='multichoice'){var vs=(val||'').split(',').map(function(x){return x.trim();}).filter(Boolean);[].slice.call(host.querySelectorAll('[data-role=mc]')).forEach(function(c){c.checked=vs.indexOf(c.value)>=0;});}
+else if(type==='contentmatch'){var parts=val.split(' / ');var ox=parts[0];[].slice.call(host.querySelectorAll('[data-role=cmchoice]')).forEach(function(r){r.checked=(r.value===ox);});if(parts[1]){var wc=parts[1].split(' → ');var wi=host.querySelector('[data-role=cmword]');if(wi)wi.value=(wc[0]||'').trim();var ci=host.querySelector('[data-role=cmcorrect]');if(ci)ci.value=(wc[1]||'').trim();}}}
+// 문항을 잠금(이전 만점 → 재채점 제외) 또는 재시험 대상(수정 가능)으로 표시
+function _wsSetLocked(host,locked,info){host.classList.toggle('q-locked',locked);host.classList.toggle('q-retry-target',!locked);
+if(locked){host.setAttribute('data-lock-label','🔒 '+(info?info.awarded:0)+'/'+(info?info.max:0)+'점 (이전 만점)');host.removeAttribute('data-retry-label');}
+else{host.removeAttribute('data-lock-label');var prev=(info&&!info.pending)?(' (이전 '+info.awarded+'/'+info.max+'점)'):'';host.setAttribute('data-retry-label','🎯 재시험 대상'+prev);}
+[].slice.call(host.querySelectorAll('input,select,textarea')).forEach(function(el){el.disabled=locked;});}
+// 이번 회차 채점 결과(grades)를 이전에 잠긴 문항(prevLocked)과 합쳐 누적 결과로 저장하고 총점을 반환
+function _wsSaveMergedAttempt(prevLocked,roundQuestions,grades){
+var items={};Object.keys(prevLocked||{}).forEach(function(qid){items[qid]=prevLocked[qid];});
+var gmap={};(grades||[]).forEach(function(g){gmap[g.qid]=g;});
+(roundQuestions||[]).forEach(function(rec){var awarded,pending=false,reason='';
+if(gmap[rec.qid]){awarded=Number(gmap[rec.qid].awarded)||0;reason=gmap[rec.qid].reason||'';}
+else if(rec.autoGraded){awarded=Number(rec.awarded)||0;}
+else{awarded=0;pending=true;} // 서술형인데 구글시트 미연결 → 판정 불가, 항상 재시험 대상으로 열어둠
+items[rec.qid]={max:rec.max,awarded:awarded,student:rec.student,reason:reason,pending:pending};});
+var totalMax=0,totalEarned=0,anyOpen=false;
+Object.keys(items).forEach(function(qid){var it=items[qid];totalMax+=Number(it.max)||0;var full=!it.pending&&it.max>0&&it.awarded>=it.max;if(full){totalEarned+=it.max;}else{totalEarned+=(Number(it.awarded)||0);anyOpen=true;}});
+_wsSaveAttempt({items:items,updatedAt:new Date().toISOString()});
+return {totalEarned:totalEarned,totalMax:totalMax,anyOpen:anyOpen};}
+function _wsRefreshRetryButton(){var btn=document.getElementById('bRetryWrong');if(!btn)return;var prev=_wsLoadAttempt();var anyOpen=false;
+if(prev&&prev.items){Object.keys(prev.items).forEach(function(qid){var it=prev.items[qid];var full=!it.pending&&it.max>0&&it.awarded>=it.max;if(!full)anyOpen=true;});}
+btn.classList.toggle('show',!!(prev&&anyOpen));}
+function startRetryMode(){var prev=_wsLoadAttempt();
+if(!prev||!prev.items){alert('이전 제출 기록을 찾을 수 없습니다. 이름을 이전 제출 때와 똑같이 입력했는지 확인해주세요.');return;}
+var items=prev.items;var lockedMap={},anyOpen=false;
+Object.keys(items).forEach(function(qid){var it=items[qid];var full=!it.pending&&it.max>0&&it.awarded>=it.max;if(full){lockedMap[qid]=it;}else{anyOpen=true;}});
+if(!anyOpen){alert('🎉 모든 문항이 이미 만점입니다! 재시험이 필요 없어요.');return;}
+window.__WS_LOCKED=lockedMap;
+_setReveal(false);
+var gb=document.getElementById('gradeBox');if(gb)gb.classList.remove('show');
+var sb=document.getElementById('scoreBanner');if(sb)sb.className='score-banner';
+_clearBadges();
+Object.keys(items).forEach(function(qid){var host=_qHost(qid);if(!host)return;var type=host.getAttribute('data-qtype');var it=items[qid];_wsFillAnswer(host,type,it.student||'');_wsSetLocked(host,!!lockedMap[qid],it);});
+var root=document.getElementById('wsRoot');if(root)root.classList.add('retry-mode');
+var btn=document.getElementById('bSubmit');if(btn){btn.textContent='✅ 재시험 제출';btn.disabled=false;btn.classList.remove('active');}
+var rw=document.getElementById('bRetryWrong');if(rw)rw.classList.remove('show');
+window.__WS_START=new Date();
+_setRetryBanner('🎯 <b>재시험 모드</b> — 🔒 표시된 문항은 이전에 만점을 받아 잠겼습니다(다시 채점하지 않습니다). 나머지 🎯 표시된 문항만 다시 풀고 아래 <b>재시험 제출</b> 버튼을 누르세요.');}
+function submitTest(){var wsRoot=document.getElementById('wsRoot');if(wsRoot&&wsRoot.classList.contains('answer-mode')){_banner('<div style="color:#b23a48;font-weight:700;">⚠ 이미 제출된 테스트입니다.</div><div style="font-size:13px;margin-top:4px;color:#555;">정답이 공개된 상태에서는 다시 제출할 수 없습니다. 위 🔁 전체 초기화 버튼을 눌러 처음부터 다시 풀거나, 🎯 오답만 재시험 버튼을 이용하세요.</div>');return;}
+var nmEl=document.querySelector('[data-role=studentName]');if(nmEl&&!nmEl.value.trim()){alert('이름을 입력해주세요. (이름으로 이전 결과를 저장해두었다가 재시험 때 불러옵니다)');return;}
+var locked=window.__WS_LOCKED||{};
+_setReveal(true);var p=_payload();var cfg=window.WS_CONFIG||{};var objPct=p.objectiveMax?Math.round(p.objectiveEarned/p.objectiveMax*100):0;var subjN=p.questions.filter(function(q){return q.autoGraded===false;}).length;
+_wsClearDraft();
+_markObjective(p.questions);_markSubjectivePending(p.questions);
+if(!cfg.endpoint){
+var merged=_wsSaveMergedAttempt(locked,p.questions,null);
+var pct=merged.totalMax?Math.round(merged.totalEarned/merged.totalMax*100):0;
+_scoreBanner('현재까지 자동 채점: '+merged.totalEarned+' / '+merged.totalMax+'점 ('+pct+'%)','서술형 '+subjN+'문항은 문항 옆에 공개된 정답과 비교해 확인하세요. (구글시트 URL을 연결하면 AI가 서술형까지 자동채점하고 재시험도 정확히 판정합니다.)'+(merged.anyOpen?' · 🎯 만점 못 받은 문항이 있으면 위 버튼으로 재시험할 수 있습니다.':' · 🎉 모든 문항 만점입니다!'));
+_wsRefreshRetryButton();return;}
+_scoreBanner('⏳ 채점 중…','서술형 AI 채점 · 시트 기록 중입니다.');
+fetch(cfg.endpoint,{method:'POST',body:JSON.stringify(p)}).then(function(r){return r.json();}).then(function(res){
+if(res&&res.ok){_markSubjectiveResult(res.grades);
+var merged=_wsSaveMergedAttempt(locked,p.questions,res.grades);
+var pct=merged.totalMax?Math.round(merged.totalEarned/merged.totalMax*100):0;
+var pass=pct>=p.threshold;
+var warn=res.warning?('<div style="font-size:12px;margin-top:4px;">⚠ '+res.warning+'</div>'):'';
+_scoreBanner((pass?'✅ 통과':'❌ 미통과')+' — '+merged.totalEarned+' / '+merged.totalMax+'점 ('+pct+'%)','기준 '+p.threshold+'% · 결과가 구글시트에 기록되었습니다.'+warn+(merged.anyOpen?' · 🎯 아직 만점 못 받은 문항이 있어 재시험이 가능합니다.':' · 🎉 모든 문항 만점입니다!'),pass?'pass':'fail');
+_wsRefreshRetryButton();}
+else{_banner('<div style="color:#b23a48;font-weight:700;">채점 응답 오류'+(res&&res.error?(': '+res.error):'')+'</div><div style="font-size:13px;margin-top:4px;">객관식 자동: '+p.objectiveEarned+'/'+p.objectiveMax+'점. 서술형은 문항 옆 공개 정답으로 확인하세요.</div>');}
+}).catch(function(e){_banner('<div style="color:#b23a48;font-weight:700;">시트 응답을 읽지 못했습니다.</div><div style="font-size:13px;margin-top:4px;">(전송 자체는 되었을 수 있습니다.) 객관식 자동: '+p.objectiveEarned+'/'+p.objectiveMax+'점 ('+objPct+'%).</div>');});}
+/* 전체 초기화는 실수로 자주 눌러 답이 날아가므로, 바로 실행하지 않고 재확인 창을 한 번 띄운다.
+   CSS에 의존하지 않도록 인라인 스타일만 쓴다(기본·심화·순서OX·대화문·midJson·폰답안지 공통). */
+function confirmFullReset(){
+  if(document.getElementById('resetConfirm'))return;
+  var ov=document.createElement('div');ov.id='resetConfirm';
+  ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;');
+  var box=document.createElement('div');
+  box.setAttribute('style','background:#fff;border-radius:12px;max-width:380px;width:100%;padding:22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:inherit;');
+  box.innerHTML='<div style="font-size:17px;font-weight:800;color:#b23a48;margin-bottom:10px;">⚠ 전체 초기화할까요?</div>'
+    +'<div style="font-size:14px;color:#444;line-height:1.6;margin-bottom:18px;">지금까지 입력한 답과 채점 결과가 <b>모두 지워지고</b> 처음부터 다시 풀게 됩니다. 되돌릴 수 없습니다.</div>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end;">'
+      +'<button type="button" id="rcCancel" style="font-family:inherit;font-size:14px;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;border:1.5px solid #bbb;background:#fff;color:#555;">취소</button>'
+      +'<button type="button" id="rcOk" style="font-family:inherit;font-size:14px;padding:9px 16px;border-radius:7px;cursor:pointer;font-weight:700;border:1.5px solid #b23a48;background:#b23a48;color:#fff;">예, 전체 초기화</button>'
+    +'</div>';
+  ov.appendChild(box);
+  ov.addEventListener('click',function(e){if(e.target===ov)closeResetConfirm();}); // 바깥 영역 클릭 시 취소
+  document.body.appendChild(ov);
+  var ok=box.querySelector('#rcOk'),cc=box.querySelector('#rcCancel');
+  if(cc)cc.addEventListener('click',closeResetConfirm);
+  if(ok)ok.addEventListener('click',function(){closeResetConfirm();retryTest();});
+}
+function closeResetConfirm(){var ov=document.getElementById('resetConfirm');if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);}
+function retryTest(){_setReveal(false);var box=document.getElementById('gradeBox');if(box)box.classList.remove('show');
+var sb=document.getElementById('scoreBanner');if(sb)sb.className='score-banner';
+_clearBadges();
+window.__WS_LOCKED={};_wsClearAttempt();_wsClearDraft();
+var root=document.getElementById('wsRoot');if(root)root.classList.remove('retry-mode');
+_setRetryBanner('');
+[].slice.call(document.querySelectorAll('[data-qid]')).forEach(function(h){h.classList.remove('q-locked','q-retry-target');h.removeAttribute('data-lock-label');h.removeAttribute('data-retry-label');[].slice.call(h.querySelectorAll('input,select,textarea')).forEach(function(el){el.disabled=false;});});
+[].slice.call(document.querySelectorAll('input.ws-input[data-role=answer], input[type=hidden][data-role=answer], input.ws-input[data-role=cmword], input.ws-input[data-role=cmcorrect], input.ws-input[data-role=gfixWrong], input.ws-input[data-role=gfixCorrect]')).forEach(function(i){i.value='';});
+[].slice.call(document.querySelectorAll('select.ws-select[data-role=match], select.ws-select[data-role=answer]')).forEach(function(s){s.value='';});
+[].slice.call(document.querySelectorAll('input[type=radio][data-role=choice], input[type=checkbox][data-role=mc], input[type=radio][data-role=cmchoice]')).forEach(function(r){r.checked=false;});
+[].slice.call(document.querySelectorAll('.arrange-tray')).forEach(function(tray){var ts=[].slice.call(tray.querySelectorAll('.tile'));for(var a=ts.length-1;a>0;a--){var b=Math.floor(Math.random()*(a+1));tray.insertBefore(ts[a],ts[b]);}_renumberTray(tray);});
+var btn=document.getElementById('bSubmit');if(btn)btn.textContent='✅ 테스트 제출';
+var rw=document.getElementById('bRetryWrong');if(rw)rw.classList.remove('show');
+window.__WS_START=new Date();}
+</script>
+<script>
+(function(){if(window.__ssBackGuard)return;window.__ssBackGuard=true;var WARN_MS=3000,warnedAt=0,banner=null,leaving=false;function mkBanner(){if(banner)return banner;banner=document.createElement('div');banner.setAttribute('role','alert');banner.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:92%;box-sizing:border-box;background:#b91c1c;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;line-height:1.45;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center;opacity:0;transition:opacity .18s;pointer-events:none;font-family:system-ui,-apple-system,sans-serif;';banner.innerHTML='⚠️ 뒤로 가면 작성한 답안이 모두 사라집니다.<br>이전 화면으로 나가려면 "뒤로"를 한 번 더 누르세요.';(document.body||document.documentElement).appendChild(banner);return banner;}function showWarn(){var b=mkBanner();b.style.opacity='1';clearTimeout(showWarn._t);showWarn._t=setTimeout(function(){b.style.opacity='0';},WARN_MS);}function arm(){try{history.pushState({__ssbg:1},'',location.href);}catch(e){}}if(document.readyState==='loading'){window.addEventListener('DOMContentLoaded',arm);}else{arm();}window.addEventListener('beforeunload',function(e){if(leaving)return;e.preventDefault();e.returnValue='';return '';});window.addEventListener('popstate',function(){var now=Date.now();if(now-warnedAt<WARN_MS){leaving=true;history.back();return;}warnedAt=now;arm();showWarn();});})();
+</script>
+</body>
+</html>
